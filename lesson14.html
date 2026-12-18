@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة الإنتاج للمشروع | عرض تفاعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/studio.css">
+<style>
+  /* 🏭 رسمة الترحيب: خط إنتاج (مدخلات ← عمليات ← مخرجات) */
+  .pm-hero{position:relative;width:100%;max-width:460px;margin:auto;padding:26px;border-radius:28px;background:linear-gradient(160deg,#1E3A5F,#0F1E33);color:#fff;box-shadow:0 20px 50px rgba(15,30,51,.35)}
+  .pm-hero h4{margin:0 0 18px;font-size:18px;text-align:center;opacity:.9}
+  .pm-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pm-st{flex:1;text-align:center;padding:16px 6px;border-radius:18px;background:rgba(255,255,255,.08);border:2px solid var(--c);animation:pmPulse 3s infinite;animation-delay:var(--d)}
+  .pm-st span{display:block;font-size:40px;margin-bottom:6px}
+  .pm-st b{font-size:16px}
+  .pm-ar{font-size:22px;opacity:.7}
+  .pm-belt{margin-top:22px;height:44px;border-radius:22px;background:repeating-linear-gradient(90deg,#2C4D75 0 18px,#24405F 18px 36px);overflow:hidden;position:relative;animation:pmBelt 1.2s linear infinite}
+  .pm-belt i{position:absolute;top:6px;font-style:normal;font-size:26px;animation:pmMove 6s linear infinite}
+  .pm-belt i:nth-child(2){animation-delay:-2s}.pm-belt i:nth-child(3){animation-delay:-4s}
+  @keyframes pmPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes pmBelt{to{background-position:-36px 0}}
+  @keyframes pmMove{from{right:-10%}to{right:105%}}
+
+  /* 🎯 شريحة أهداف إدارة الإنتاج: خط إنتاج تفاعلي */
+  .pa{display:flex;flex-direction:column;gap:20px;width:100%}
+  .pa-line{position:relative;padding:30px 30px 92px;border-radius:30px;background:linear-gradient(180deg,#fff,#F4F3FD);box-shadow:0 14px 40px rgba(40,30,110,.10);overflow:hidden}
+  .pa-line::before{content:'🏭 خط إنتاج الأهداف';position:absolute;top:12px;inset-inline-end:22px;font-size:13px;font-weight:600;color:#8A86B8;letter-spacing:.3px}
+  .pa-sts{position:relative;z-index:2;display:flex;justify-content:space-between;margin-top:14px}
+  .pa-s{width:205px;display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;cursor:pointer;font:inherit;padding:0}
+  .pa-m{position:relative;width:98px;height:98px;border-radius:28px;display:grid;place-items:center;font-size:46px;background:#fff;border:3px dashed var(--c);transition:all .45s cubic-bezier(.3,1.5,.5,1);filter:grayscale(.55)}
+  .pa-n{position:absolute;top:-10px;inset-inline-end:-10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;background:var(--c);box-shadow:0 4px 10px rgba(0,0,0,.18)}
+  .pa-s b{font-size:23px;font-weight:700;color:#4A4870;transition:color .3s}
+  .pa-s:hover .pa-m{transform:translateY(-4px)}
+  .pa-s.on .pa-m{background:var(--c);border-style:solid;border-color:#fff;filter:none;transform:translateY(-6px);box-shadow:0 14px 30px color-mix(in srgb,var(--c) 45%,transparent)}
+  .pa-s.on b{color:var(--c)}
+  .pa-s.on .pa-n{background:#fff;color:var(--c)}
+  .pa-s.on .pa-n::after{content:'✓'}
+  .pa-s.on .pa-n span{display:none}
+  .pa-s.cur .pa-m{animation:paGlow 1.6s ease-in-out infinite}
+  .pa-belt{position:absolute;left:34px;right:34px;bottom:20px;height:24px;border-radius:14px;background:repeating-linear-gradient(90deg,#3B3F63 0 18px,#2A2D4A 18px 36px);box-shadow:inset 0 3px 6px rgba(0,0,0,.35);animation:pmBelt 1s linear infinite}
+  .pa-belt::before,.pa-belt::after{content:'';position:absolute;top:-4px;width:32px;height:32px;border-radius:50%;background:#5A5F87;border:4px solid #2A2D4A}
+  .pa-belt::before{left:-16px}.pa-belt::after{right:-16px}
+  .pa-box{position:absolute;bottom:38px;z-index:3;font-size:38px;transform:translateX(-50%);transition:left .9s cubic-bezier(.5,0,.3,1);filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+  .pa-box.hop{animation:paHop .9s ease}
+  .pa-bottom{display:grid;grid-template-columns:1fr 250px;gap:20px}
+  .pa-card{--c:#6D4AFF;display:flex;gap:22px;align-items:flex-start;padding:26px 30px;min-height:230px;border-radius:26px;background:#fff;border-inline-start:10px solid var(--c);box-shadow:0 14px 40px rgba(40,30,110,.10)}
+  .pa-card .ic{flex:none;width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font-size:46px;background:color-mix(in srgb,var(--c) 14%,#fff)}
+  .pa-card h3{margin:0 0 8px;font-size:36px;font-weight:800;color:var(--c)}
+  .pa-card p{margin:0 0 12px;font-size:27px;font-weight:700;line-height:1.65;color:#2E2C4F}
+  .pa-ex,.pa-q{display:flex;gap:10px;align-items:flex-start;padding:12px 18px;border-radius:16px;font-size:23px;font-weight:700;line-height:1.55;margin-top:10px}
+  .pa-ex{background:#FFF6E0;color:#6B4A00}
+  .pa-q{background:color-mix(in srgb,var(--c) 10%,#fff);color:#2E2C4F}
+  .pa-meter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:26px;background:linear-gradient(160deg,#1E3A5F,#0F1E33);color:#fff;box-shadow:0 14px 40px rgba(15,30,51,.3)}
+  .pa-ring{--v:0;width:140px;height:140px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#3DDC97 calc(var(--v)*1%),rgba(255,255,255,.12) 0);transition:--v .8s}
+  .pa-ring b{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;background:#162B47;font-size:30px}
+  .pa-meter small{font-size:19px;font-weight:700;opacity:.9;text-align:center;line-height:1.5}
+  .pa.done .pa-meter{background:linear-gradient(160deg,#12B886,#0B6B50)}
+  @property --v{syntax:'<number>';inherits:false;initial-value:0}
+  @keyframes paGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 50%,transparent)}50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--c) 0%,transparent)}}
+  @keyframes paHop{0%,100%{margin-bottom:0}40%{margin-bottom:26px}}
+
+  /* 🗺️ شريحة مهام إدارة الإنتاج: خريطة المصنع */
+  .fm{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;width:100%;align-items:stretch}
+  .fm-intro{grid-column:1/-1;margin:0;font-size:27px;font-weight:700;color:#4A4870;text-align:center}
+  .fm-bld{position:relative;margin-top:86px;padding:64px 20px 20px;border-radius:0 0 28px 28px;background:linear-gradient(180deg,#FFF8F1,#FFEFE0);box-shadow:0 14px 40px rgba(120,60,20,.12)}
+  .fm-roof{position:absolute;top:-50px;left:-10px;right:-10px;height:76px;background:linear-gradient(135deg,#C2412D,#8E2A1B);clip-path:polygon(0 100%,0 45%,25% 0,25% 45%,50% 0,50% 45%,75% 0,75% 45%,100% 0,100% 100%)}
+  .fm-sign{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;padding:6px 24px;border-radius:12px;background:#fff;color:#8E2A1B;font-weight:700;font-size:22px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.15)}
+  .fm-chim{position:absolute;top:-92px;inset-inline-start:40px;width:30px;height:56px;background:#6B2216;border-radius:4px 4px 0 0}
+  .fm-chim i{position:absolute;top:-14px;left:6px;width:22px;height:22px;border-radius:50%;background:rgba(160,160,170,.55);animation:fmSmoke 3s ease-out infinite;font-style:normal}
+  .fm-chim i:nth-child(2){animation-delay:1s}.fm-chim i:nth-child(3){animation-delay:2s}
+  .fm-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:"plan mix mix" "qc store loc";gap:14px;margin-top:10px}
+  .fm-z{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:12px;border-radius:20px;border:3px dashed color-mix(in srgb,var(--c) 55%,#fff);background:#fff;font:inherit;cursor:pointer;transition:all .35s cubic-bezier(.3,1.4,.5,1)}
+  .fm-z .zi{font-size:50px;transition:transform .35s}
+  .fm-z b{font-size:24px;font-weight:800;line-height:1.35;color:#3A3860;text-align:center}
+  .fm-z:hover{transform:translateY(-4px);box-shadow:0 10px 24px color-mix(in srgb,var(--c) 25%,transparent)}
+  .fm-z.ok{background:var(--c);border:3px solid #fff;box-shadow:0 14px 30px color-mix(in srgb,var(--c) 45%,transparent)}
+  .fm-z.ok b{color:#fff}
+  .fm-z.ok .zi{transform:scale(1.12)}
+  .fm-z.ok::after{content:'✓';position:absolute;top:8px;inset-inline-end:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--c);font-weight:700}
+  .fm-z.no{animation:fmNo .45s}
+  .fm-side{display:flex;flex-direction:column;gap:26px;margin-top:86px}
+  .fm-dots{display:flex;gap:8px;justify-content:center}
+  .fm-dots i{width:34px;height:8px;border-radius:6px;background:#E3E1F3;transition:background .4s}
+  .fm-dots i.on{background:var(--c,#12B886)}
+  .fm-case{flex:1;position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:30px 28px 26px;border-radius:26px;background:#fff;box-shadow:0 14px 40px rgba(40,30,110,.12)}
+  .fm-case::before{content:'';position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:90px;height:26px;border-radius:8px;background:#C9C5E8}
+  .fm-tag{align-self:flex-start;padding:6px 18px;border-radius:20px;background:#F1EFFC;color:#6D4AFF;font-size:21px;font-weight:700;font-weight:600}
+  .fm-txt{margin:0;font-size:34px;line-height:1.65;font-weight:800;color:#2A2850}
+  .fm-fb{min-height:64px;padding:14px 18px;border-radius:16px;font-size:25px;font-weight:700;line-height:1.55;background:#F6F5FC;color:#6B6890}
+  .fm-fb.ok{background:#E6F8F0;color:#0B7A55}
+  .fm-fb.bad{background:#FFEDEF;color:#C22F45}
+  .fm-case.done{background:linear-gradient(160deg,#12B886,#0B6B50);color:#fff}
+  .fm-case.done .fm-txt{color:#fff}
+  /* ⚖️ شريحة أنظمة الإنتاج: مستكشف الأنظمة */
+  .sx{display:flex;flex-direction:column;gap:18px;width:100%}
+  .sx-tabs{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:14px}
+  .sx-tab{--c:#6D4AFF;display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:22px;border:3px solid color-mix(in srgb,var(--c) 30%,#fff);background:#fff;font:inherit;cursor:pointer;transition:all .3s;box-shadow:0 8px 22px rgba(40,30,110,.08)}
+  .sx-tab .ti{width:58px;height:58px;flex:none;border-radius:18px;display:grid;place-items:center;font-size:32px;background:color-mix(in srgb,var(--c) 12%,#fff)}
+  .sx-tab b{font-size:25px;color:var(--c)}
+  .sx-tab:hover{transform:translateY(-3px)}
+  .sx-tab.on{background:var(--c);border-color:var(--c);box-shadow:0 14px 30px color-mix(in srgb,var(--c) 40%,transparent);transform:translateY(-3px)}
+  .sx-tab.on b{color:#fff}
+  .sx-tab.on .ti{background:rgba(255,255,255,.2)}
+  .sx-cmpb{padding:0 26px;border-radius:22px;border:3px dashed #8B86C9;background:#F4F3FD;color:#4B46A0;font:inherit;font-size:22px;font-weight:700;cursor:pointer;transition:all .3s}
+  .sx-cmpb.on{background:#2A2766;color:#fff;border-style:solid;border-color:#2A2766}
+  .sx-main{display:grid;grid-template-columns:1fr 1.05fr;gap:20px;min-height:390px}
+  .sx-viz{--c:#1E6FD9;position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(165deg,#1B2D4F,#0E1A30);color:#fff;box-shadow:0 16px 40px rgba(15,30,51,.3)}
+  .sx-how{position:absolute;top:22px;inset-inline:0;text-align:center;font-size:26px;font-weight:700}
+  .sx-how small{display:block;margin-top:4px;font-size:17px;font-weight:400;opacity:.7}
+  .sx-mach{position:absolute;right:26px;bottom:92px;z-index:3;width:110px;height:110px;border-radius:26px;display:grid;place-items:center;font-size:58px;background:var(--c);box-shadow:0 0 0 6px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.35);animation:sxShake 1s ease-in-out infinite}
+  .sx-out{position:absolute;left:22px;bottom:98px;z-index:3;font-size:62px}
+  .sx-belt{position:absolute;left:0;right:0;bottom:70px;height:26px;background:repeating-linear-gradient(90deg,#3B4A6E 0 20px,#2A3654 20px 40px);animation:sxBelt .9s linear infinite}
+  .sx-legs{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,#152440,#0B1426)}
+  .sx-it{position:absolute;bottom:96px;right:110px;z-index:2;font-size:58px;animation:sxMove var(--t,4s) linear forwards}
+  .sx-it em{position:absolute;top:-24px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:10px;background:#FFC542;color:#3A2A00;font-size:14px;font-style:normal;font-weight:700;white-space:nowrap}
+  .sx-ticket{position:absolute;right:20px;bottom:218px;z-index:4;padding:8px 16px;border-radius:14px;background:#fff;color:#2A2766;font-size:18px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:sxTicket 1.8s ease forwards}
+  .sx-card{--c:#1E6FD9;display:flex;flex-direction:column;gap:14px;padding:26px 30px;border-radius:28px;background:#fff;border-top:10px solid var(--c);box-shadow:0 16px 40px rgba(40,30,110,.12)}
+  .sx-card h3{margin:0;font-size:32px;color:var(--c)}
+  .sx-card p{margin:0;font-size:23px;line-height:1.75;color:#2A2850}
+  .sx-ex,.sx-q{padding:12px 18px;border-radius:18px;font-size:21px;line-height:1.6}
+  .sx-ex{background:color-mix(in srgb,var(--c) 10%,#fff);color:#2A2850}
+  .sx-q{background:#FFF6E0;color:#6B4A00}
+  .sx-tbl{display:none;grid-template-columns:200px repeat(3,1fr);gap:10px;min-height:390px;align-content:start}
+  .sx.cmp .sx-main{display:none}
+  .sx.cmp .sx-tbl{display:grid}
+  .sx-h,.sx-k,.sx-v{display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border-radius:18px;font-size:21px;line-height:1.5}
+  .sx-h{--c:#1E6FD9;background:var(--c);color:#fff;font-size:24px;font-weight:700;gap:8px}
+  .sx-k{background:#2A2766;color:#fff;font-weight:700}
+  .sx-v{--c:#1E6FD9;background:#fff;color:#2A2850;border:2px solid color-mix(in srgb,var(--c) 30%,#fff);box-shadow:0 6px 16px rgba(40,30,110,.06)}
+  .sx-r{display:contents}
+  .sx-r>*{opacity:0;transform:translateY(14px);transition:all .45s}
+  .sx-r.show>*{opacity:1;transform:none}
+  .sx-r.show>*:nth-child(2){transition-delay:.1s}.sx-r.show>*:nth-child(3){transition-delay:.2s}.sx-r.show>*:nth-child(4){transition-delay:.3s}
+  .sx-next{grid-column:1/-1;justify-self:center;margin-top:6px;padding:12px 30px;border-radius:18px;border:0;background:#6D4AFF;color:#fff;font:inherit;font-size:21px;font-weight:700;cursor:pointer}
+  @keyframes sxMove{from{right:110px}to{right:calc(100% - 90px)}}
+  @keyframes sxBelt{to{background-position:-40px 0}}
+  @keyframes sxShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+  @keyframes sxTicket{0%{opacity:0;transform:translateY(-20px)}20%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(40px) scale(.6)}}
+
+  /* 📄 شريحة ورقة العمل الجماعية */
+  .ws{display:grid;grid-template-columns:1fr 330px;gap:22px;width:100%;align-items:stretch}
+  .ws-left{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .ws-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .ws-info .gi{padding:8px 18px;border-radius:16px;background:#1E3A5F;color:#fff;font-size:20px;font-weight:700}
+  .ws-info .rl{padding:6px 12px;border-radius:12px;background:#fff;border:2px solid #E3E1F3;font-size:16px;color:#3A3860}
+  .ws-teach{display:flex;gap:16px;flex:1}
+  .ws-steps{display:flex;flex-direction:column;gap:8px;width:300px;flex:none}
+  .ws-st{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:2px solid #E3E1F3;background:#fff;font:inherit;font-size:20px;font-weight:700;color:#3A3860;cursor:pointer;text-align:right;transition:all .3s}
+  .ws-st .n{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;background:#F1EFFC;font-size:20px}
+  .ws-st.seen{border-color:#BFE9D6}
+  .ws-st.on{background:#6D4AFF;border-color:#6D4AFF;color:#fff;transform:translateX(-6px);box-shadow:0 10px 24px rgba(109,74,255,.35)}
+  .ws-st.on .n{background:rgba(255,255,255,.22)}
+  .ws-say{flex:1;display:flex;flex-direction:column;gap:12px;padding:22px 26px;border-radius:26px;background:linear-gradient(160deg,#1E3A5F,#0F1E33);color:#fff;box-shadow:0 14px 36px rgba(15,30,51,.3)}
+  .ws-say .who{display:flex;align-items:center;gap:12px;font-size:19px;opacity:.9}
+  .ws-say .who span{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:30px;animation:wsTalk 1.4s ease-in-out infinite}
+  .ws-say h3{margin:0;font-size:30px;color:#FFC542}
+  .ws-say p{margin:0;font-size:23px;line-height:1.75}
+  .ws-acts{display:flex;gap:10px}
+  .ws-acts a,.ws-acts button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:16px;border:0;font:inherit;font-size:19px;font-weight:700;cursor:pointer;text-decoration:none}
+  .ws-acts .pdf{background:#D9468F;color:#fff}
+  .ws-acts .zm{background:#F1EFFC;color:#4B46A0}
+  .ws-right{display:flex;flex-direction:column;gap:12px}
+  .ws-timer{display:flex;justify-content:center;padding:6px 0;border-radius:24px;background:#fff;box-shadow:0 10px 28px rgba(40,30,110,.1)}
+  .ws-paper{position:relative;flex:1;min-height:200px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 16px 40px rgba(40,30,110,.18);cursor:zoom-in}
+  .ws-paper img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .4s}
+  .ws-paper img.on{opacity:1}
+  .ws-paper .zoomhint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:12px;background:rgba(30,58,95,.85);color:#fff;font-size:15px;white-space:nowrap}
+  .ws-pg{display:flex;gap:8px}
+  .ws-pg button{flex:1;padding:8px;border-radius:12px;border:2px solid #E3E1F3;background:#fff;font:inherit;font-size:17px;font-weight:700;color:#4B46A0;cursor:pointer}
+  .ws-pg button.on{background:#4B46A0;border-color:#4B46A0;color:#fff}
+  .ws-zoom{position:fixed;inset:0;z-index:999;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px;background:rgba(10,14,30,.88);cursor:zoom-out}
+  .ws-zoom.on{display:flex}
+  .ws-zoom img{width:min(900px,92vw);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .ws-zoom .x{position:fixed;top:18px;left:24px;width:52px;height:52px;border-radius:50%;border:0;background:#fff;font-size:24px;cursor:pointer}
+  @keyframes wsTalk{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+  /* 🇸🇦 شعار اعتزاز (وزارة التعليم) + يامال العز في كل الشرائح */
+  .slide .ab-label{display:none}
+  .title .sel::before,.title .hd,.title .dim{display:none!important}   /* إخفاء مستطيل التحديد حول العنوان */
+  .nat-logos{position:absolute;top:40px;left:34px;z-index:40;pointer-events:none;display:flex;align-items:center;gap:18px;height:140px;padding:12px 24px;border-radius:22px;background:linear-gradient(160deg,#00843D,#005A2B);box-shadow:0 10px 24px rgba(0,70,30,.28)}
+  .nat-logos img{height:100%;display:block}
+  .nat-logos i{width:2px;height:70%;background:rgba(255,255,255,.45);border-radius:2px}
+  @media print{.nat-logos{display:none}}
+
+  /* 🇸🇦 شريحة السلام الوطني + يامال العز */
+  .an{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;width:100%;align-items:stretch}
+  .an-img{position:relative;border-radius:30px;overflow:hidden;border:6px solid #fff;box-shadow:0 22px 50px rgba(0,60,30,.35);aspect-ratio:1787/1006;align-self:center}
+  .an-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .an-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:22px 28px;border-radius:30px;background:linear-gradient(160deg,#00843D,#005A2B);color:#fff;box-shadow:0 22px 50px rgba(0,70,30,.35)}
+  .an-card::after{content:'';position:absolute;inset:auto -70px -90px auto;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.06)}
+  .an-top{display:flex;align-items:center;gap:14px}
+  .an-top .fl{font-size:58px;line-height:1;animation:anFloat 3s ease-in-out infinite}
+  .an-top h3{margin:0;font-size:30px}
+  .an-top small{display:block;margin-top:2px;font-size:18px;font-weight:600;color:#D9F99D}
+  .an-ly{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:center;font-size:25px;font-weight:700;line-height:1.6}
+  .an-card.playing .an-ly div{animation:anGlow 2.4s ease-in-out infinite}
+  .an-card.playing .an-ly div:nth-child(2n){animation-delay:.6s}
+  .an-ctl{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px}
+  .an-play{padding:12px 28px;border-radius:18px;border:0;background:#fff;color:#005A2B;font:inherit;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 6px 0 #B7E4C7}
+  .an-play:active{transform:translateY(3px);box-shadow:0 3px 0 #B7E4C7}
+  .an-eq{display:flex;gap:5px;align-items:flex-end;height:42px}
+  .an-eq i{width:8px;height:10px;border-radius:4px;background:#D9F99D}
+  .an-card.playing .an-eq i{animation:anEq .8s ease-in-out infinite}
+  .an-eq i:nth-child(2n){animation-delay:.2s!important}.an-eq i:nth-child(3n){animation-delay:.4s!important}
+  .an-bar{position:relative;z-index:1;height:10px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+  .an-bar i{display:block;width:0;height:100%;background:#D9F99D;transition:width .3s linear}
+  @keyframes anGlow{50%{text-shadow:0 0 18px rgba(217,249,157,.85)}}
+  @keyframes anEq{50%{height:40px}}
+  @keyframes anFloat{50%{transform:translateY(-6px)}}
+
+  @keyframes fmSmoke{0%{transform:translate(0,0) scale(.6);opacity:.8}100%{transform:translate(-26px,-22px) scale(1.5);opacity:0}}
+  @keyframes fmNo{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+</style>
+<script>
+function HERO_ART(){
+  return `<div class="pm-hero"><h4>🏭 خط الإنتاج في مشروعي الصغير</h4>
+    <div class="pm-line">
+      <div class="pm-st" style="--c:#7BC96F;--d:0s"><span>🧺</span><b>مدخلات</b></div><span class="pm-ar">←</span>
+      <div class="pm-st" style="--c:#A68BD1;--d:.4s"><span>⚙️</span><b>عمليات</b></div><span class="pm-ar">←</span>
+      <div class="pm-st" style="--c:#6EC6E0;--d:.8s"><span>📦</span><b>مخرجات</b></div>
+    </div>
+    <div class="pm-belt"><i>🥛</i><i>🍞</i><i>🧁</i></div></div>`;
+}
+
+/* 🎯 قالب «خط إنتاج الأهداف»: محطات تُضاء، صندوق يتنقل، وعدّاد كفاءة */
+window.R_EXT = {
+  aimsline:{
+    html:s=>`<div class="pa">
+      <div class="pa-line rv">
+        <div class="pa-sts">${s.items.map((it,k)=>`<button class="pa-s" data-k="${k}" style="--c:${it.color}"><span class="pa-m">${it.icon}<span class="pa-n"><span>${k+1}</span></span></span><b>${it.t}</b></button>`).join('')}</div>
+        <div class="pa-belt"></div><div class="pa-box">📦</div>
+      </div>
+      <div class="pa-bottom rv">
+        <div class="pa-card"><div class="ic">👆</div><div><h3>شغّلي خط الإنتاج!</h3><p>${s.intro}</p></div></div>
+        <div class="pa-meter"><div class="pa-ring"><b>0%</b></div><small>كفاءة خط الإنتاج<br><span class="pa-cnt">0 / ${s.items.length}</span> أهداف</small></div>
+      </div></div>`,
+    init:(sec,s)=>{
+      const root=$('.pa',sec), box=$('.pa-box',sec), card=$('.pa-card',sec), ring=$('.pa-ring',sec), sts=$$('.pa-s',sec);
+      const moveBox=b=>{ box.style.left=(b.offsetLeft+b.offsetWidth/2+30)+'px'; retrigger(box,'hop'); };
+      requestAnimationFrame(()=>{ box.style.transition='none'; box.style.left=(sts[0].offsetLeft+sts[0].offsetWidth/2+30)+'px'; requestAnimationFrame(()=>box.style.transition=''); });
+      sts.forEach(b=>b.onclick=()=>{
+        const it=s.items[+b.dataset.k];
+        sts.forEach(x=>x.classList.remove('cur')); b.classList.add('on','cur'); moveBox(b); sound.pop();
+        card.style.setProperty('--c',it.color);
+        card.innerHTML=`<div class="ic">${it.icon}</div><div><h3>${it.t}</h3><p>${it.d}</p><div class="pa-ex">🍞 <span><b>في مخبز «لُقمة»:</b> ${it.ex}</span></div><div class="pa-q">❓ <span>${it.q}</span></div></div>`;
+        retrigger(card,'pop');
+        const n=$$('.pa-s.on',sec).length, p=Math.round(n/s.items.length*100);
+        ring.style.setProperty('--v',p); $('b',ring).textContent=p+'%'; $('.pa-cnt',sec).textContent=`${n} / ${s.items.length}`;
+        if(n===s.items.length && !sec._done){ sec._done=1; root.classList.add('done'); setTimeout(()=>{ $('small',root.querySelector('.pa-meter')).innerHTML='🎉 خط إنتاج ناجح!<br>تحققت الأهداف الخمسة'; celebrate(ring,true); },700); }
+      });
+    }
+  },
+
+  factorymap:{
+    html:s=>`<div class="fm">
+      <p class="fm-intro rv">${s.intro}</p>
+      <div class="fm-bld rv"><div class="fm-chim"><i></i><i></i><i></i></div><div class="fm-roof"></div><div class="fm-sign">🍬 مصنع «حلا» للحلويات</div>
+        <div class="fm-grid">${s.zones.map(z=>`<button class="fm-z" data-z="${z.k}" style="--c:${z.color};grid-area:${z.area}"><span class="zi">${z.icon}</span><b>${z.t}</b></button>`).join('')}</div>
+      </div>
+      <div class="fm-side rv">
+        <div class="fm-dots">${s.cases.map(()=>'<i></i>').join('')}</div>
+        <div class="fm-case"><span class="fm-tag">📩 موقف <span class="fm-i">1</span> من ${s.cases.length}</span><p class="fm-txt"></p><div class="fm-fb">👆 أي قسم في المصنع مسؤول عن هذا الموقف؟</div></div>
+      </div></div>`,
+    init:(sec,s)=>{
+      const cs=shuffle(s.cases.slice()), txt=$('.fm-txt',sec), fb=$('.fm-fb',sec), card=$('.fm-case',sec), dots=$$('.fm-dots i',sec); let i=0, tries=0;
+      const show=()=>{ txt.textContent=cs[i].t; $('.fm-i',sec).textContent=i+1; retrigger(card,'pop'); tries=0; };
+      show();
+      $$('.fm-z',sec).forEach(z=>z.onclick=()=>{
+        if(i>=cs.length) return;
+        const c=cs[i], zone=s.zones.find(x=>x.k===c.z);
+        if(z.dataset.z===c.z){
+          z.classList.add('ok'); dots[i].style.setProperty('--c',zone.color); dots[i].classList.add('on');
+          fb.className='fm-fb ok'; fb.innerHTML=`✅ أحسنتِ! هذه مهمة <b>${zone.t}</b>`; i++;
+          if(i===cs.length){ setTimeout(()=>{ card.classList.add('done'); $('.fm-tag',sec).textContent='🏁 انتهت الجولة'; txt.innerHTML='🎉 أنجزتِ جولة المصنع!<br>مهام إدارة الإنتاج الخمس تعمل معًا لنجاح المشروع.'; fb.className='fm-fb ok'; fb.innerHTML='💬 أي مهمة لو أُهملت ستضر المصنع أكثر؟ ولماذا؟'; celebrate(card,true); },900); }
+          else { sound.ding(); setTimeout(show,1100); }
+        } else {
+          z.classList.remove('no'); void z.offsetWidth; z.classList.add('no'); sound.wrong(); tries++;
+          fb.className='fm-fb bad'; fb.innerHTML=`🤔 ليس هذا القسم… ${tries>1?'💡 تلميح: '+c.hint:'حاولي مرة أخرى'}`;
+        }
+      });
+    }
+  },
+
+  anthem:{
+    html:s=>`<div class="an">
+      <div class="an-img rv"><img src="${s.image}" alt="يامال العز نردّدها.. وجنودنا تجسّدها"></div>
+      <div class="an-card rv">
+        <div class="an-top"><span class="fl">🇸🇦</span><div><h3>السلام الوطني السعودي</h3><small>🧍‍♀️ قفن احترامًا للسلام الوطني</small></div></div>
+        <div class="an-ly">${s.lyrics.map(l=>`<div>${l}</div>`).join('')}</div>
+        <div class="an-ctl"><button class="an-play">▶ تشغيل النشيد</button><div class="an-eq">${'<i></i>'.repeat(9)}</div></div>
+        <div class="an-bar"><i></i></div>
+      </div></div>`,
+    init:(sec,s)=>{
+      const au=new Audio(s.audio), pb=$('.an-play',sec), card=$('.an-card',sec), bar=$('.an-bar i',sec); au.preload='auto';
+      const set=()=>{ const on=!au.paused; pb.textContent=on?'⏸ إيقاف النشيد':'▶ تشغيل النشيد'; card.classList.toggle('playing',on); };
+      au.ontimeupdate=()=>{ bar.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'; };
+      au.onplay=au.onpause=set; au.onended=()=>{ set(); bar.style.width='100%'; };
+      pb.onclick=()=>{ if(au.paused) au.play().catch(()=>{}); else au.pause(); };
+      // إيقاف النشيد عند مغادرة الشريحة
+      new MutationObserver(()=>{ if(!sec.classList.contains('active')) au.pause(); }).observe(sec,{attributes:true,attributeFilter:['class']});
+    }
+  },
+
+  worksheet:{
+    html:s=>`<div class="ws">
+      <div class="ws-left">
+        <div class="ws-info rv"><span class="gi">👭 ${s.groupsInfo}</span>${s.roles.map(r=>`<span class="rl">${r}</span>`).join('')}</div>
+        <div class="ws-teach rv">
+          <div class="ws-steps">${s.steps.map((st,k)=>`<button class="ws-st" data-k="${k}"><span class="n">${st.icon}</span>${k+1}. ${st.t}</button>`).join('')}</div>
+          <div class="ws-say"></div>
+        </div>
+        <div class="ws-acts rv"><a class="pdf" href="${s.pdf}" target="_blank" rel="noopener">📄 فتح ورقة العمل PDF للطباعة</a><button class="zm">🔍 عرض الورقة بحجم كامل</button></div>
+      </div>
+      <div class="ws-right rv">
+        <div class="ws-timer"><div class="timer-slot"></div></div>
+        <div class="ws-paper">${s.pages.map((src,k)=>`<img src="${src}" alt="ورقة العمل — صفحة ${k+1}" class="${k?'':'on'}">`).join('')}<span class="zoomhint">🔍 اضغطي للتكبير</span></div>
+        <div class="ws-pg">${s.pages.map((_,k)=>`<button data-p="${k}" class="${k?'':'on'}">صفحة ${k+1}</button>`).join('')}</div>
+      </div></div>`,
+    init:(sec,s)=>{
+      const say=$('.ws-say',sec), btns=$$('.ws-st',sec), imgs=$$('.ws-paper img',sec), pgs=$$('.ws-pg button',sec); let pg=0;
+      const step=k=>{ const st=s.steps[k]; btns.forEach((b,j)=>{ b.classList.toggle('on',j===k); if(j===k) b.classList.add('seen'); });
+        say.innerHTML=`<div class="who"><span>👩🏻‍🏫</span>المعلمة تشرح · الخطوة ${k+1} من ${s.steps.length}</div><h3>${st.icon} ${st.t}</h3><p>${st.d}</p>`; retrigger(say,'pop'); };
+      btns.forEach(b=>b.onclick=()=>{ step(+b.dataset.k); sound.pop(); });
+      step(0);
+      const page=k=>{ pg=k; imgs.forEach((im,j)=>im.classList.toggle('on',j===k)); pgs.forEach((b,j)=>b.classList.toggle('on',j===k)); };
+      pgs.forEach(b=>b.onclick=()=>{ page(+b.dataset.p); sound.pop(); });
+      let zoom=document.querySelector('.ws-zoom');
+      if(!zoom){ zoom=document.createElement('div'); zoom.className='ws-zoom'; document.body.appendChild(zoom); zoom.onclick=()=>zoom.classList.toggle('on',false); }
+      const openZoom=()=>{ zoom.innerHTML=`<button class="x">✕</button>${s.pages.map((src,k)=>`<img src="${src}" alt="صفحة ${k+1}" style="${k===pg?'':'display:none'}">`).join('')}`; zoom.classList.add('on'); };
+      $('.ws-paper',sec).onclick=openZoom; $('.zm',sec).onclick=openZoom;
+      mountTimer($('.timer-slot',sec), s.seconds||480, { onEnd:()=>{ step(s.steps.length-1); if(typeof showAward==='function') showAward(); } });
+    }
+  },
+
+  sysexplorer:{
+    html:s=>`<div class="sx">
+      <div class="sx-tabs rv">${s.items.map((it,k)=>`<button class="sx-tab" data-k="${k}" style="--c:${it.color}"><span class="ti">${it.icon}</span><b>${it.t}</b></button>`).join('')}<button class="sx-cmpb">📊 قارني</button></div>
+      <div class="sx-main rv">
+        <div class="sx-viz"><div class="sx-how"></div><div class="sx-belt"></div><div class="sx-legs"></div><div class="sx-mach"></div><div class="sx-out">🧺</div></div>
+        <div class="sx-card"></div>
+      </div>
+      <div class="sx-tbl">
+        <div class="sx-k" style="background:none"></div>${s.items.map(it=>`<div class="sx-h" style="--c:${it.color}">${it.icon} ${it.t}</div>`).join('')}
+        ${s.rows.map(r=>`<div class="sx-r"><div class="sx-k">${r.k}</div>${r.v.map((v,j)=>`<div class="sx-v" style="--c:${s.items[j].color}">${v}</div>`).join('')}</div>`).join('')}
+        <button class="sx-next">▶ وجه المقارنة التالي</button>
+      </div></div>`,
+    init:(sec,s)=>{
+      const root=$('.sx',sec), viz=$('.sx-viz',sec), card=$('.sx-card',sec), tabs=$$('.sx-tab',sec), cmpb=$('.sx-cmpb',sec);
+      const SEQ={ c:{gap:650,t:3.6,items:['💧']},
+                  o:{gap:2300,t:4.2,items:[['👗','مقاس S'],['🧥','لون كحلي'],['👘','تطريز خاص'],['🥻','مقاس L']]},
+                  v:{gap:800,t:4,items:['🍞','🍞','🍞',['🎂','موسمي'],'🍞','🍞',['🌙','رمضان'],'🍞','🍞',['🇸🇦','اليوم الوطني']]} };
+      let cur=-1, timer=null, n=0;
+      const spawn=()=>{
+        if(!sec.offsetParent || root.classList.contains('cmp')) return;
+        const it=s.items[cur], q=SEQ[it.k], x=q.items[n++ % q.items.length], [e,tag]=Array.isArray(x)?x:[x,''];
+        const go=()=>{ const el=document.createElement('div'); el.className='sx-it'; el.style.setProperty('--t',q.t+'s'); el.innerHTML=e+(tag?`<em>${tag}</em>`:''); viz.appendChild(el); el.addEventListener('animationend',()=>el.remove()); };
+        if(it.k==='o'){ const tk=document.createElement('div'); tk.className='sx-ticket'; tk.textContent=`🧾 طلب عميلة: ${tag}`; viz.appendChild(tk); tk.addEventListener('animationend',()=>tk.remove()); setTimeout(go,1100); }
+        else go();
+      };
+      const pick=k=>{
+        root.classList.remove('cmp'); cmpb.classList.remove('on');
+        if(k===cur) return; cur=k; n=0; const it=s.items[k];
+        tabs.forEach((t,j)=>t.classList.toggle('on',j===k));
+        $$('.sx-it,.sx-ticket',viz).forEach(e=>e.remove());
+        viz.style.setProperty('--c',it.color); $('.sx-mach',viz).textContent=it.machine;
+        $('.sx-how',viz).innerHTML=`${it.how}<small>كيف يعمل ${it.t}؟</small>`;
+        card.style.setProperty('--c',it.color);
+        card.innerHTML=`<h3>${it.icon} نظام ${it.t}</h3><p>${it.d}</p><div class="sx-ex"><b>مثال:</b> ${it.ex}</div><div class="sx-q">❓ ${it.q}</div>`;
+        retrigger(card,'pop'); sound.pop();
+        clearInterval(timer); spawn(); timer=setInterval(spawn,SEQ[it.k].gap);
+      };
+      tabs.forEach(t=>t.onclick=()=>pick(+t.dataset.k));
+      const rows=$$('.sx-r',sec), nx=$('.sx-next',sec); let ri=0;
+      cmpb.onclick=()=>{ root.classList.add('cmp'); cmpb.classList.add('on'); tabs.forEach(t=>t.classList.remove('on')); cur=-1; sound.pop(); };
+      nx.onclick=()=>{ if(ri<rows.length){ rows[ri++].classList.add('show'); sound.pop(); }
+        if(ri>=rows.length){ nx.disabled=true; nx.textContent='✓ اكتملت المقارنة'; if(!sec._cel){ sec._cel=1; celebrate(nx,true); } } };
+      pick(0);
+    }
+  }
+};
+</script>
+</head>
+<body>
+<script>
+/* ==========================================================================
+   ⭐ الفصل التاسع — الدرس (9-6): إدارة الإنتاج للمشروع (ص 215–219)
+   --------------------------------------------------------------------------
+   • عدّلي المحتوى من هنا فقط — المحرك المشترك في assets/studio.js
+   • الدرس مبني وفق «بطاقة الملاحظة الصفية 2024-2025» (هيئة تقويم التعليم والتدريب):
+     كل شريحة في الخطة (prep.st) تذكر الاستراتيجية، والتوقيت مجموعه 45 دقيقة.
+     ف1 مصادر وأنشطة متنوعة + تمايز ⭐/⭐⭐/⭐⭐⭐   ف2 توزيع الوقت (prep.min)
+     ف3 فرص متكافئة (القرعة + كل المجموعات)       ف5-6 استراتيجيات متنوعة
+     ف7 تعلم إلكتروني (بحث بالأجهزة + منصة مدرستي)  ف8 تطبيقات من الحياة
+     ف9 قراءة وكتابة + حساب (الإنتاجية)            ف10 تفكير ناقد وإبداعي وحل مشكلات
+     ف11 تعاون واحترام   ف12 بحث رقمي آمن   ف13-14 تحفيز ونقاط
+     ف15 تقويم تشخيصي/بنائي/ختامي   ف16 تقويم متمايز + ذاتي + أقران   ف17 تغذية راجعة
+   ========================================================================== */
+
+const LESSON_ID = 'ms-14';
+const LESSON = {
+  title:    'إدارة الإنتاج للمشروع',
+  fullTitle:'إدارة الإنتاج للمشروع (9-6)',
+  lessonNo: 'الدرس 9-6',
+  unit:     'الفصل التاسع: المشروعات الصغيرة',
+  subject:  'المهارات الإدارية',
+  teacher:  'أ. مها الزهراني',
+  school:   '',
+  hideTeams:true,   // أسماء المجموعات/الطالبات لا تظهر أعلى الشاشة — فقط من زر 🏆 النقاط
+  heroTitle:'من الفكرة… <br>إلى <span class="k ui">منتج</span> بين يديكِ 🏭',
+  teams:[
+    { name:'المصنع', icon:'🏭', color:'#1E6FD9' }, { name:'الجودة', icon:'✅', color:'#12B886' },
+    { name:'المخزن', icon:'📦', color:'#E5A100' }, { name:'الآلات', icon:'⚙️', color:'#6D4AFF' },
+    { name:'المواد', icon:'🧺', color:'#FF8A3D' }, { name:'التخطيط', icon:'📋', color:'#00B8D9' }
+  ],
+  print: {
+    concepts:'مفهوم إدارة الإنتاج – أهداف إدارة الإنتاج – مهام إدارة الإنتاج – عناصر الإنتاج (مدخلات، عمليات، مخرجات) – أنظمة الإنتاج (المستمر، بالطلب، المتغير)',
+    tools:'العرض التفاعلي، السبورة الذكية، الكتاب المدرسي (ص 215–219)، أجهزة الطالبات للبحث، منصة مدرستي، ورقة العمل الجماعية (worksheet14.pdf)، المؤقت — عدد الطالبات 37 في 6 مجموعات',
+    homework:'على منصة مدرستي: حل أسئلة التقويم ص 219، وتنفيذ النشاط المقترح: من خلال زيارتكِ لمنظمة أعمال خدمية وأخرى إنتاجية قارني بين طبيعة العمليات الإنتاجية فيهما (مع الاعتماد على مصادر موثوقة وذكر المصدر).'
+  }
+};
+
+const GOALS = {
+  g0:'التهيئة وإثارة الدافعية',
+  g1:'أن تتعرف الطالبة على مفهوم إدارة الإنتاج',
+  g2:'أن تميّز الطالبة بين عناصر إدارة الإنتاج',
+  g3:'أن تقارن الطالبة بين أنظمة الإنتاج في المشروع الصغير',
+  g4:'التقويم الختامي وغلق الدرس'
+};
+
+const SLIDES = [
+
+  { id:'s-title', type:'title', anim:'zoom', name:'الشريحة الترحيبية', start:'▶ لنشغّل خط الإنتاج',
+    subtitle:'كل منتج تشترينه مرّ برحلة… اليوم نكتشف <b>إدارة الإنتاج</b> التي تقود هذه الرحلة في المشروع الصغير ✨',
+    prep:{ min:1, goal:'g0', st:'الترحيب والتهيئة', t:'ترحّب المعلمة بالطالبات وتعرض عنوان الدرس والفكرة المحورية: التعرف على إدارة الإنتاج للمشروع، وتعلن المجموعات المتنافسة.', s:'تستعد الطالبات مع مجموعاتهن.', ev:'—' } },
+
+  { id:'s-anthem', type:'anthem', tag:'🇸🇦 افتتاحية الحصة', title:'السلام الوطني… يامال العز', anim:'zoom', name:'السلام الوطني',
+    image:'assets/yamal-alezz-screen.png', audio:'assets/national-anthem.m4a',
+    lyrics:['سارعي للمجدِ والعلياء','مجِّدي لخالقِ السماء','وارفعي الخفّاقَ أخضر','يحملُ النورَ المسطّر','ردّدي: اللهُ أكبر','يا موطني','موطني قد عشتَ فخرَ المسلمين','عاشَ المليك.. للعلمِ والوطن'],
+    prep:{ min:1, goal:'g0', st:'السلام الوطني (تعزيز الانتماء الوطني)', t:'تطلب المعلمة من الطالبات الوقوف احترامًا للسلام الوطني وتشغّله، وتعرض شاشة «يامال العز نردّدها.. وجنودنا تجسّدها» شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد.', s:'تقف الطالبات وتردد السلام الوطني.', ev:'—' } },
+
+  { id:'s-rules', type:'objectives', tag:'📜 القوانين الصفية', title:'اتفاقنا داخل الصف', grid:true,
+    goals:[
+      { icon:'⏰', t:'الالتزام بالوقت المحدد لكل نشاط' }, { icon:'🙋‍♀️', t:'المشاركة الفعالة — لكل طالبة فرصة متساوية' },
+      { icon:'🤝', t:'احترام آراء الزميلات وتقبّل الاختلاف' }, { icon:'✋', t:'الاستئذان قبل التحدث' },
+      { icon:'👂', t:'الإصغاء أثناء الشرح وعروض المجموعات' }, { icon:'🧩', t:'توزيع الأدوار داخل المجموعة بعدل' },
+      { icon:'🔎', t:'البحث في مصادر موثوقة وذكر المصدر' }, { icon:'📚', t:'أداء الواجبات في وقتها على منصة مدرستي' }
+    ], hint:'نقرأ كل قانون معًا ثم نضغط عليه ✓',
+    prep:{ min:1, goal:'g0', st:'التعاقد الصفي', t:'تقرأ المعلمة القوانين مع الطالبات، وتؤكد على تكافؤ الفرص واحترام الرأي والبحث الآمن.', s:'تلتزم الطالبات بالقوانين.', ev:'—' } },
+
+  { id:'s-recap', type:'recap', tag:'🩺 تقويم تشخيصي: ماذا نعرف؟', title:'قبل أن نبدأ… لنكشف خبراتنا', anim:'fade',
+    questions:[
+      { kind:'🛍️ ميّزي', q:'ما الفرق بين السلعة والخدمة؟ أعطي مثالًا لكل منهما.', a:'السلعة شيء مادي ملموس (خبز، عباءة)، والخدمة منفعة غير ملموسة (التوصيل، التصميم، العلاج).' },
+      { kind:'🏪 من حيّكِ', q:'اذكري مشروعًا صغيرًا في حيّكِ يُنتج شيئًا يحتاجه الناس.', a:'مخبز، محل عصائر، ورشة خياطة، مصنع حلويات منزلي… (تتقبل المعلمة الإجابات وتبني عليها).' },
+      { kind:'🍞 فكّري', q:'ماذا يحتاج المخبز حتى يصنع الخبز ويبيعه؟', a:'دقيق وماء وخميرة، فرن وعجّانة، خبّازون، وطريقة عمل… ثم يخرج الخبز للزبائن — وهذا ما سنسميه بعد قليل: مدخلات وعمليات ومخرجات!' }
+    ],
+    prep:{ min:1, goal:'g0', st:'التقويم التشخيصي (أسئلة الخبرات السابقة)', t:'تختار المعلمة طالبات بالقرعة للكشف عن خبراتهن السابقة، وتدوّن الكلمات المفتاحية على السبورة لتعود إليها لاحقًا.', s:'تجيب الطالبات شفهيًا من واقع حياتهن.', ev:'تقويم تشخيصي: دقة التمييز بين السلعة والخدمة.' } },
+
+  { id:'s-hook', type:'mcq', tag:'🔮 تمهيد: موقف من الحياة', title:'مخبز «لُقمة» في ورطة!', anim:'fade',
+    scene:`<div class="scene-card" style="background:linear-gradient(160deg,#E5A100,#7A4A00)"><div class="sc-big">🍞</div><div class="sc-t">مخبز «لُقمة»</div><div class="sc-s">زبائن ينتظرون… والخبز لم يجهز!</div></div>`,
+    question:'تأخر خبز الصباح في مخبز «لُقمة»: الدقيق نفد، والفرن تعطّل، والعمال لا يعرفون الكمية المطلوبة. <b>ما الذي ينقص هذا المخبز؟</b>',
+    options:[ { icon:'📣', t:'إعلانات أكثر في وسائل التواصل' }, { icon:'🏭', t:'إدارة جيدة للإنتاج' }, { icon:'🎨', t:'تغيير شعار المخبز' }, { icon:'💳', t:'وسائل دفع إلكترونية' } ],
+    answer:1,
+    explain:'ينقصه <b>إدارة الإنتاج</b>: تخطيط الكميات، وتوفير المواد في الوقت المناسب، وصيانة الآلات، وتنسيق العمال… وهذا موضوع درسنا اليوم! 🏭',
+    prep:{ min:2, goal:'g0', st:'استثارة التفكير بموقف حياتي (قصة)', t:'تعرض المعلمة الموقف وتسأل: هل مرّ بكِ موقف مشابه في محل تشترين منه؟ ثم تكشف الإجابة وتربطها بعنوان الدرس.', s:'تحلل الطالبات الموقف وتختار الإجابة وتبرّرها.', ev:'—' } },
+
+  { id:'s-goals', type:'objectives', tag:'🎯 أهداف الدرس', title:'يُتوقع من الطالبة بنهاية الدرس:',
+    goals:[
+      { icon:'💡', t:'أن تتعرف الطالبة على مفهوم إدارة الإنتاج' },
+      { icon:'🔄', t:'أن تميّز الطالبة بين عناصر إدارة الإنتاج' },
+      { icon:'⚖️', t:'أن تقارن الطالبة بين أنظمة الإنتاج في المشروع الصغير' }
+    ], hint:'اضغطي على الهدف عند تحقّقه في نهاية الدرس ✓',
+    prep:{ min:1, goal:'g0', st:'عرض الأهداف', t:'تطلب المعلمة من طالبة قراءة الأهداف بصوت واضح.', s:'تقرأ إحدى الطالبات الأهداف.', ev:'—' } },
+
+  { id:'s-def', type:'blanks', tag:'🧩 اقرئي وخمّني الكلمة المفقودة', title:'ما إدارة الإنتاج؟',
+    source:'الإنتاج وظيفة فنية إدارية، يمكن تعريفها بأنها:',
+    text:'مجموعة [الأنشطة] المتعلقة بإنتاج السلع أو [الخدمات] بدءًا من تجميع [المدخلات] اللازمة وتهيئتها، ثم إجراء العمليات التحويلية أو التجميعية أو الفنية عليها، ثم الحصول على [المخرجات] ممثلة بالسلع أو الخدمات التي تُشبع [حاجات] المجتمع.',
+    note:'<span class="ni">📖</span><div>وتُعرَّف أيضًا بأنها: <b>تحويل المدخلات</b> من الموارد الأساسية والمادية <b>إلى مخرجات</b> يرغبها المستهلكون ويطلبونها في شكل سلع أو خدمات.<br>✍️ <b>مهارة كتابية:</b> أعيدي كتابة التعريف بأسلوبكِ في جملة واحدة مستخدمةً مثال المخبز.</div>',
+    prep:{ min:2, goal:'g1', st:'القراءة الموجهة + أكملي الفراغ', t:'تطلب المعلمة من طالبة قراءة التعريف قراءة جهرية، وتطلب تخمين الكلمات قبل كشفها، ثم تكلف الطالبات بإعادة صياغة التعريف كتابيًا في دفاترهن.', s:'تقرأ الطالبات وتخمّن الكلمات وتعيد صياغة التعريف كتابيًا.', ev:'عرّفي إدارة الإنتاج بأسلوبكِ.' } },
+
+  { id:'s-aims', type:'aimsline', tag:'🎯 أهداف إدارة الإنتاج', title:'لماذا يحتاج المشروع الصغير إلى إدارة الإنتاج؟', anim:'fade',
+    intro:'اضغطي على كل محطة في خط الإنتاج لتكشفي هدفًا من أهداف إدارة الإنتاج… وكلما تحقق هدف ارتفعت <b>كفاءة الخط</b> 📈',
+    items:[
+      { icon:'🧁', t:'خصائص المنتج', color:'#6D4AFF', d:'تحديد خصائص المنتج (سلعة أو خدمة).', ex:'يحدد شكل الرغيف ووزنه ومكوناته.', q:'ما الخصائص التي تهمكِ في منتج تشترينه دائمًا؟' },
+      { icon:'⚙️', t:'خصائص العمليات', color:'#00A6C7', d:'تحديد خصائص العمليات.', ex:'يحدد خطوات العجن والتخمير، ودرجة حرارة الفرن، ومدة الخَبز.', q:'ماذا يحدث لو اختلفت مدة الخَبز كل يوم؟' },
+      { icon:'⏱️', t:'الكمية والوقت', color:'#E5A100', d:'تقديم المنتجات المطلوبة بالكميات المطلوبة، وفي الوقت المناسب.', ex:'يجهّز 500 رغيف قبل السادسة صباحًا لزبائن الإفطار.', q:'ماذا يخسر المخبز لو جهّز الخبز ظهرًا؟' },
+      { icon:'🏅', t:'الجودة', color:'#12B886', d:'إنتاج السلع والخدمات بمستوى الجودة المرغوب من قبل العميل.', ex:'خبز طازج بالطعم الذي يتوقعه الزبون في كل مرة.', q:'كيف يعرف المخبز مستوى الجودة الذي يريده الزبون؟' },
+      { icon:'📈', t:'الكفاءة', color:'#FF4F8B', d:'تحقيق مستوى الإنتاجية بكفاءة من خلال السيطرة على كلفة العمل، والمواد المستخدمة، والطاقة الإنتاجية للآلات.', ex:'يشغّل الفرن بكامل طاقته، ويقلل هدر الدقيق، وينظم ساعات العمال.', q:'اقترحي طريقة لتقليل الهدر في المخبز.' }
+    ],
+    prep:{ min:2, goal:'g1', st:'المحاكاة البصرية (خط الإنتاج) + النقاش', t:'تختار المعلمة طالبة بالقرعة لتشغيل كل محطة، وتطلب منها قراءة الهدف ثم الإجابة عن سؤال المحطة، وتربط كل هدف بمثال مخبز «لُقمة».', s:'تقرأ الطالبات الأهداف وتجيب عن أسئلة المحطات وتضيف أمثلة من حياتهن.', ev:'اذكري هدفين لإدارة الإنتاج مع مثال.' } },
+
+  { id:'s-tasks', type:'factorymap', tag:'🗺️ مهام إدارة الإنتاج', title:'جولة في مصنع «حلا» للحلويات', anim:'fade',
+    intro:'تقوم المنظمة من خلال إدارة الإنتاج بعدد من المهام… اقرئي الموقف ثم اضغطي على <b>القسم المسؤول عنه</b> في خريطة المصنع 👇',
+    zones:[
+      { k:'loc',  icon:'📍', t:'تحديد مواقع العمل', color:'#FF6B57', area:'loc' },
+      { k:'mix',  icon:'🧪', t:'مزج عناصر الإنتاج', color:'#6D4AFF', area:'mix' },
+      { k:'plan', icon:'📋', t:'تخطيط الإنتاج وتصميم العمليات', color:'#00A6C7', area:'plan' },
+      { k:'qc',   icon:'🔍', t:'الرقابة على الإنتاج', color:'#12B886', area:'qc' },
+      { k:'store',icon:'📦', t:'المناولة والتخزين', color:'#E5A100', area:'store' }
+    ],
+    cases:[
+      { z:'loc',   t:'اختيار مكان المصنع قريبًا من موردي السكر والطحين ومن الزبائن.', hint:'فكّري: أين يكون المصنع؟' },
+      { z:'mix',   t:'الجمع بين العاملات والمواد والآلات في كل مرحلة من مراحل العمل.', hint:'العمل + المواد + الآلات + العمليات…' },
+      { z:'plan',  t:'تحديد عدد علب الحلوى المطلوبة لموسم العيد وترتيب خطوات صنعها.', hint:'هذا قرار يُتخذ قبل البدء…' },
+      { z:'qc',    t:'فحص الحلوى للتأكد من مطابقتها للمواصفات قبل خروجها للسوق.', hint:'من يتأكد أن المنتج سليم؟' },
+      { z:'store', t:'نقل العلب الجاهزة بالعربات وحفظها في مستودع مبرّد.', hint:'نقل وحفظ…' }
+    ],
+    prep:{ min:2, goal:'g1', st:'لعبة خريطة المصنع (تطبيق حياتي + محاكاة)', t:'تختار المعلمة طالبة بالقرعة من مجموعة مختلفة لكل موقف، فتقرؤه وتضغط على القسم المسؤول، وتظهر تغذية راجعة فورية وتلميح بعد المحاولة الثانية، ثم تختم بسؤال: أي مهمة لو أُهملت ستضر المصنع أكثر؟', s:'تقرأ الطالبات المواقف وتحدد المهمة المسؤولة وتبرر.', ev:'تقويم بنائي: صحة المطابقة.' } },
+
+  { id:'s-success', type:'brainstorm', tag:'🧠 النشاط التطبيقي ص 216', title:'نجاح أم فشل؟',
+    prompt:'تعددت مهام إدارة الإنتاج وتنوعت أنشطتها مع انتشار المشروعات الصغيرة؛ <b>كيف يمكن لتلك المهام أن تسهم في نجاح المشروع الصغير؟ أو تتسبب في فشله؟</b> 💭',
+    center:'🏭<br>نجاح ✅ أم فشل ❌',
+    suggestions:['تخطيط الكمية يمنع الهدر','موقع مناسب يقلل تكلفة النقل','رقابة الجودة تكسب ثقة العملاء','سوء التخزين يتلف المنتجات','غياب التخطيط يسبب نفاد المواد','آلات بلا صيانة توقف الإنتاج','تنسيق العمال يرفع الإنتاجية','منتج متأخر يخسر الزبون'],
+    seconds:150,
+    prep:{ min:3, goal:'g1', st:'العصف الذهني (تفكير ناقد)', t:'تشغّل المعلمة المؤقت، وتكتب أفكار الطالبات حول المركز وتصنفها إلى «تسهم في النجاح» و«تسبب الفشل»، وتشجع كل مجموعة على المشاركة.', s:'تقترح الطالبات أفكارًا وتبرر العلاقة بين المهمة ونجاح المشروع أو فشله.', ev:'جودة التبرير وعمق التحليل.' } },
+
+  { id:'s-elements', type:'equation', tag:'🔄 عناصر الإنتاج', title:'يتكون الإنتاج من ثلاثة عناصر',
+    parts:[
+      { icon:'🧺', t:'المدخلات', en:'طلبات العملاء، معلومات المنتج، عناصر الإنتاج', color:'#7BC96F' },
+      { icon:'⚙️', t:'العمليات', en:'التصنيع، المناولة والنقل، التخزين', color:'#A68BD1' },
+      { icon:'📦', t:'المخرجات', en:'تظهر في صورة منتجات وخدمات', color:'#6EC6E0' }
+    ],
+    note:'<span class="ni">🏭</span><div>تُعد وظيفة الإنتاج من أهم وظائف المنظمة، وتنطوي على مهام فرعية مثل: اختيار موقع المصنع، وتخطيط مواقع عمل الآلات، والتصميم الهندسي للسلعة، والحصول على المواد، وتخطيط الإنتاج ورقابته، وفحص جودة المنتج.<br>🍞 <b>في المخبز:</b> دقيق وطلبات الزبائن ← العجن والخَبز والتغليف ← خبز طازج للزبائن.</div>',
+    prep:{ min:2, goal:'g2', st:'المنظم البصري (المعادلة)', t:'تضغط المعلمة على كل عنصر بالترتيب وتطلب من طالبة مثالًا عليه من مخبز «لُقمة» قبل الانتقال للعنصر التالي.', s:'تستنتج الطالبات العلاقة بين العناصر الثلاثة.', ev:'عدّدي عناصر الإنتاج.' } },
+
+  { id:'s-sort', type:'sort', tag:'🥛 صنّفي: شركة ألبان', title:'مدخلات أم مخرجات؟',
+    prompt:'في <b>شركة ألبان</b>: صنّفي كل عنصر — هل هو من <b>المدخلات</b> أم من <b>المخرجات</b>؟',
+    buckets:[ { key:'i', label:'مدخلات', icon:'🧺', color:'#4FA845' }, { key:'o', label:'مخرجات', icon:'📦', color:'#1E8FB8' } ],
+    items:[
+      { t:'الحليب الخام من المزارع', icon:'🐄', b:'i' },
+      { t:'طلبات المحلات والعملاء', icon:'🧾', b:'i' },
+      { t:'العاملات وآلات التعبئة', icon:'👷‍♀️', b:'i' },
+      { t:'علب الزبادي الجاهزة', icon:'🥣', b:'o' },
+      { t:'عبوات الحليب المبستر', icon:'🥛', b:'o' },
+      { t:'خدمة توصيل الطلبات للعملاء', icon:'🚚', b:'o' }
+    ],
+    prep:{ min:2, goal:'g2', st:'التصنيف', t:'تختار المعلمة طالبات بالقرعة لتصنيف العناصر مع التبرير، وتنبّه إلى أن المخرجات قد تكون سلعًا أو خدمات.', s:'تصنّف الطالبات العناصر وتبرر.', ev:'تقويم بنائي: دقة التصنيف.' } },
+
+  { id:'s-order', type:'order', tag:'🔢 رتّبي رحلة المنتج', title:'من المزرعة… إلى الثلاجة',
+    prompt:'رتّبي مراحل إنتاج الحليب في شركة الألبان من البداية إلى النهاية 👇',
+    infoIcon:'🥛', intro:'ابدئي بالمدخلات… وكل مرحلة تضعينها في مكانها ستكشف العنصر الذي تنتمي إليه.',
+    items:[
+      { icon:'🧾', t:'استلام طلبات العملاء', en:'مدخلات', info:'<b>مدخلات:</b> طلبات العملاء تحدد الكمية والنوع المطلوب.' },
+      { icon:'🐄', t:'توفير الحليب الخام', en:'مدخلات', info:'<b>مدخلات:</b> عناصر الإنتاج من مواد وعمال وآلات.' },
+      { icon:'🏭', t:'البسترة والتعبئة', en:'عمليات', info:'<b>عمليات:</b> التصنيع يحوّل المادة الخام إلى منتج.' },
+      { icon:'🚛', t:'النقل والتخزين المبرّد', en:'عمليات', info:'<b>عمليات:</b> المناولة والنقل والتخزين.' },
+      { icon:'🥛', t:'حليب على رفوف المتاجر', en:'مخرجات', info:'<b>مخرجات:</b> منتج يُشبع حاجة المستهلك.' }
+    ],
+    prep:{ min:2, goal:'g2', st:'الترتيب التسلسلي', t:'تختار المعلمة طالبة من مجموعة لم تشارك بعد لترتيب المراحل، وتطلب من زميلتها تحديد العنصر الذي تنتمي إليه كل مرحلة.', s:'ترتب الطالبات المراحل وتربطها بالعناصر.', ev:'صحة الترتيب.' } },
+
+  { id:'s-calc', type:'mcq', tag:'🧮 مهارة عددية: احسبي الإنتاجية', title:'كم رغيفًا في الساعة؟', anim:'fade',
+    scene:`<div class="scene-card" style="background:linear-gradient(160deg,#1E6FD9,#0F2D5C)"><div class="sc-big">🧮</div><div class="sc-t">480 رغيفًا ÷ 6 ساعات</div><div class="sc-s">الإنتاجية = الإنتاج ÷ الزمن</div></div>`,
+    question:'أنتج مخبز «لُقمة» <b>480 رغيفًا</b> خلال <b>6 ساعات</b> عمل. ما إنتاجية المخبز في الساعة الواحدة؟ وإذا أراد إنتاج 640 رغيفًا بالمعدل نفسه، فكم ساعة يحتاج؟',
+    options:[ { icon:'🅰️', t:'60 رغيفًا — 10 ساعات' }, { icon:'🅱️', t:'80 رغيفًا — 8 ساعات' }, { icon:'©️', t:'90 رغيفًا — 7 ساعات' }, { icon:'🅳', t:'100 رغيف — 6 ساعات' } ],
+    answer:1,
+    explain:'480 ÷ 6 = <b>80 رغيفًا/ساعة</b>، و 640 ÷ 80 = <b>8 ساعات</b>. ⭐⭐⭐ <b>تحدٍّ للمتميزات:</b> لو أضاف المخبز فرنًا ثانيًا يرفع الإنتاج 25٪، فكم رغيفًا في الساعة؟ (100 رغيف) — وهذا هو هدف «تحقيق الإنتاجية بكفاءة».',
+    prep:{ min:2, goal:'g2', st:'حل مسألة (المهارات العددية)', t:'تطلب المعلمة من الطالبات الحل في الدفتر خلال دقيقة، ثم تختار طالبة بالقرعة لعرض خطوات الحل، وتطرح سؤال التحدي للمتميزات، وتدعم المتعثرات بتجزئة المسألة.', s:'تحسب الطالبات الإنتاجية والزمن وتشرحن الخطوات.', ev:'صحة خطوات الحل.' } },
+
+  { id:'s-noura', type:'mcq', tag:'🕵️‍♀️ النشاط التطبيقي ص 217: حل مشكلة', title:'ساعدي نورة!', anim:'fade',
+    scene:`<div class="scene-card" style="background:linear-gradient(160deg,#A68BD1,#3B2470)"><div class="sc-big">👩🏻‍💼</div><div class="sc-t">نورة — رئيسة قسم الإنتاج</div><div class="sc-s">المدخلات سليمة… والمخرجات ليست كما خُطط لها!</div></div>`,
+    question:'تعمل نورة رئيسة لقسم الإنتاج في إحدى شركات الألبان، وتبيّن لها أن <b>عناصر الإنتاج وطلبات العملاء تُنفذ بطريقة سليمة</b>، لكن <b>المخرجات لا تظهر بالصورة المخطط لها</b>. أين تبحث نورة عن سبب المشكلة أولًا؟',
+    options:[ { icon:'🧺', t:'في المدخلات' }, { icon:'⚙️', t:'في العمليات (التصنيع، المناولة، التخزين)' }, { icon:'🛒', t:'في رغبات المستهلكين' }, { icon:'💰', t:'في أسعار البيع' } ],
+    answer:1,
+    explain:'ما دامت <b>المدخلات</b> سليمة فالخلل غالبًا في <b>العمليات</b>: خطأ في التصنيع، أو سوء مناولة ونقل، أو تخزين غير مبرّد. 🛠️ <b>خطوات الحل:</b> تحديد المشكلة ← جمع المعلومات من كل مرحلة ← اقتراح حلول (صيانة الآلات، تدريب العاملات، رقابة الجودة في كل مرحلة) ← اختيار الأنسب ← تقويم النتيجة.',
+    prep:{ min:3, goal:'g2', st:'حل المشكلات (تفكير ناقد)', t:'تقرأ طالبة الموقف، وتمنح المعلمة المجموعات دقيقة للنقاش ثم التصويت، وبعد كشف الإجابة تطلب من كل مجموعة اقتراح حل واحد للمشكلة وتقدم تغذية راجعة على الحلول.', s:'تحلل الطالبات المشكلة وتحدد سببها وتقترح حلولًا.', ev:'قدرة الطالبة على ربط سبب المشكلة بعنصر الإنتاج المناسب.' } },
+
+  { id:'s-systems', type:'sysexplorer', tag:'⚖️ أنظمة الإنتاج', title:'ثلاثة أنظمة… فأيها يناسب مشروعكِ؟', anim:'fade',
+    items:[
+      { k:'c', icon:'🔁', t:'الإنتاج المستمر', color:'#1E6FD9', machine:'🏭', how:'منتجات متطابقة… بلا توقف',
+        d:'يخضع للنمطية في طريقة التشغيل واستخدام المواد الخام والمنتجات المطلوبة بالسوق، ويُرتَّب فيه موقع الآلات طبقًا لتتابع عمليات التشغيل والإنتاج.',
+        ex:'💧 مصنع صغير لتعبئة مياه الشرب', q:'لماذا تُرتَّب الآلات بالتتابع في هذا النظام؟' },
+      { k:'o', icon:'✂️', t:'الإنتاج بالطلب', color:'#D9468F', machine:'🧵', how:'كل طلب… منتج مختلف',
+        d:'يختص بتصنيع المنتجات حسب رغبات العملاء التي اتضحت قبل البدء في الإنتاج؛ وكل منتج يُعد عملية إنتاجية منفصلة، وتكون مواصفاته خاضعة للعميل.',
+        ex:'👗 مشغل خياطة يفصّل العباءات حسب مقاس كل عميلة', q:'متى يبدأ الإنتاج في هذا النظام؟' },
+      { k:'v', icon:'🔀', t:'الإنتاج المتغير', color:'#12A37A', machine:'🥖', how:'ثابت في مراحل… ومتجدد في أخرى',
+        d:'يقوم على إدخال تعديلات على المنتجات استفادةً من تغيرات السوق واحتياجات العملاء، باعتماد الإنتاج النمطي في بعض المراحل، مع إدخال طرق تشغيل جديدة لأجزاء معينة.',
+        ex:'🎂 مخبز ينتج خبزه اليومي ويضيف منتجات خاصة في رمضان والأعياد', q:'ما الذي يدفع المخبز لتغيير منتجاته؟' }
+    ],
+    rows:[
+      { k:'⚙️ طريقة التشغيل', v:['نمطية ثابتة','عملية منفصلة لكل منتج','نمطية في مراحل وجديدة في أخرى'] },
+      { k:'📦 شكل المنتجات', v:['متشابهة وبكميات كبيرة','مختلفة حسب كل عميل','تتعدّل مع تغيرات السوق'] },
+      { k:'🙋‍♀️ دور العميل', v:['يشتري المنتج الجاهز','يحدد المواصفات قبل الإنتاج','تُراعى احتياجاته المتغيرة'] },
+      { k:'💡 مثال', v:['مصنع مياه','مشغل خياطة','مخبز موسمي'] }
+    ],
+    prep:{ min:3, goal:'g3', st:'الكشف والمقارنة', t:'تكشف المعلمة الأنظمة واحدًا تلو الآخر، وتطلب من المجموعات تحديد أوجه التشابه والاختلاف (طريقة التشغيل، دور العميل، المرونة).', s:'تقارن الطالبات بين الأنظمة وتذكر أمثلة من السوق السعودي.', ev:'قارني بين نظامين من أنظمة الإنتاج.' } },
+
+  { id:'s-sysmatch', type:'match', tag:'🔗 طابقي: أي نظام إنتاج؟', title:'مشروعات من حولنا',
+    prompt:'طابقي كل مشروع صغير بنظام الإنتاج المناسب له 👇',
+    pairs:[
+      { a:'🔁 الإنتاج المستمر', b:'مصنع صغير ينتج قوارير المياه بالمواصفات نفسها يوميًا' },
+      { a:'✂️ الإنتاج بالطلب', b:'مصممة تفصّل فستان مناسبة حسب مقاس العميلة واختيارها' },
+      { a:'🔀 الإنتاج المتغير', b:'محل حلويات يضيف تصاميم خاصة لليوم الوطني ثم يعود لمنتجاته المعتادة' }
+    ],
+    prep:{ min:1, goal:'g3', st:'لعبة المطابقة (تطبيق حياتي)', t:'تختار المعلمة طالبات بالقرعة، وتطلب من كل طالبة تبرير اختيارها بخاصية من خصائص النظام.', s:'تطابق الطالبات وتبرر.', ev:'تقويم بنائي: صحة المطابقة والتبرير.' } },
+
+  { id:'s-tf', type:'tf', tag:'✔️✖️ صح أم خطأ', title:'هل فهمتِ إدارة الإنتاج؟',
+    items:[
+      { t:'الإنتاج وظيفة فنية إدارية تحوّل المدخلات إلى مخرجات يرغبها المستهلكون.', a:true, why:'صحيح؛ في شكل سلع أو خدمات.' },
+      { t:'المخرجات تتكون من طلبات العملاء ومعلومات المنتج.', a:false, why:'خطأ؛ هذه هي المدخلات، أما المخرجات فتظهر في صورة منتجات وخدمات.' },
+      { t:'التخزين والمناولة والنقل من العمليات.', a:true, why:'صحيح؛ إلى جانب عمليات التصنيع.' },
+      { t:'في نظام الإنتاج بالطلب تكون مواصفات المنتج خاضعة للعميل.', a:true, why:'صحيح؛ وكل منتج عملية إنتاجية منفصلة.' },
+      { t:'نظام الإنتاج المستمر لا يلتزم بأي نمط في التشغيل.', a:false, why:'خطأ؛ هو يخضع للنمطية في طريقة التشغيل وترتيب الآلات.' }
+    ],
+    prep:{ min:1, goal:'g3', st:'التقويم البنائي', t:'تختار المعلمة طالبات بالقرعة، وتطلب تصحيح العبارات الخاطئة شفهيًا مع تغذية راجعة فورية.', s:'تجيب الطالبات وتصحح العبارات الخاطئة.', ev:'نسبة الإجابات الصحيحة.' } },
+
+  { id:'s-sheet', type:'worksheet', tag:'🤝 التعلم التعاوني: ورقة عمل جماعية', title:'فريق إدارة الإنتاج… إلى العمل!', points:3,
+    seconds:480, pdf:'worksheet14.pdf',
+    pages:['assets/ws14-p1.png','assets/ws14-p2.png'],
+    groupsInfo:'6 مجموعات · 37 طالبة (5 مجموعات × 6 طالبات + مجموعة × 7 طالبات)',
+    roles:['👑 القائدة','✍️ الكاتبة','🔎 الباحثة','🎤 العارضة','⏱️ مراقبة الوقت','✅ مدققة الجودة','🤝 الداعمة'],
+    steps:[
+      { icon:'👭', t:'وزّعن الأدوار', d:'تكتب كل مجموعة اسمها وأسماء العضوات، وتختار كل طالبة دورها (وفي مجموعة السبع طالبات: داعمتان).' },
+      { icon:'📖', t:'اقرأن الأنشطة', d:'⭐ النشاط 1 أساسي للجميع، ⭐⭐ الأنشطة 2–4 متوسطة، ⭐⭐⭐ النشاط 5 إثرائي للمجموعة التي تنهي مبكرًا.' },
+      { icon:'✍️', t:'نفّذن بالتعاون', d:'تناقشن قبل الكتابة، وتكتب الكاتبة الإجابة المتفق عليها، وتراجعها مدققة الجودة. يمكن الاستعانة بالكتاب ص 215–219.' },
+      { icon:'💻', t:'ابحثن بأمان', d:'في النشاط 5: الباحثة تستخدم الجهاز للبحث في مصدر موثوق، وتكتب المصدر.' },
+      { icon:'🔁', t:'تبادلن الأوراق', d:'عند انتهاء المؤقت: تقيّم كل مجموعة ورقة المجموعة المجاورة بسلم تقدير الأقران، ثم تعرض العارضة أبرز إجابة.' }
+    ],
+    prep:{ min:8, goal:'g3', st:'التعلم التعاوني + التعليم المتمايز + التعلم الإلكتروني (ورقة عمل جماعية)', t:'تقسّم المعلمة الطالبات (37 طالبة) إلى 6 مجموعات: خمس مجموعات من 6 طالبات ومجموعة من 7، وتوزع ورقة العمل وتشرح خطواتها من الشريحة، وتوضح مستويات الأنشطة (⭐ أساسي، ⭐⭐ متوسط، ⭐⭐⭐ إثرائي للمتميزات)، وتشغّل المؤقت (8 دقائق)، وتتجول بين المجموعات لتقديم الدعم والتغذية الراجعة، ثم توجه تبادل الأوراق لتقييم الأقران.', s:'تنفذ كل مجموعة أنشطة الورقة بأدوار موزعة، وتبحث بالأجهزة في مصادر موثوقة، وتقيّم ورقة مجموعة أخرى، وتعرض العارضة أبرز إجابة.', ev:'ورقة العمل + سلم تقدير الأقران (صحة المحتوى، الربط بالحياة، التعاون، وضوح العرض) + التقويم الذاتي للمجموعة.' } },
+
+  { id:'s-ch', type:'challenge', tag:'⚡ تقويم ختامي: تحدي الدقيقة', title:'كم سؤالًا تجيبين في 60 ثانية؟', seconds:60,
+    questions:[
+      { q:'إدارة الإنتاج هي مجموعة الأنشطة المتعلقة بإنتاج: (السلع / الخدمات / السلع والخدمات)؟', a:'السلع والخدمات' },
+      { q:'عنصر الإنتاج الذي يظهر في صورة منتجات أو خدمات؟', a:'المخرجات' },
+      { q:'يختص بتصنيع المنتجات حسب رغبات العملاء التي اتضحت قبل البدء في الإنتاج؟', a:'نظام الإنتاج بالطلب' },
+      { q:'اذكري ثلاث مهام لإدارة الإنتاج', a:'تحديد مواقع العمل، مزج عناصر الإنتاج، تخطيط الإنتاج وتصميم العمليات، الرقابة على الإنتاج، المناولة والتخزين' },
+      { q:'اذكري أنظمة الإنتاج', a:'المستمر، بالطلب، المتغير' },
+      { q:'مِمَّ تتكون المدخلات؟', a:'طلبات العملاء، معلومات المنتج، عناصر الإنتاج' },
+      { q:'أي نظام يُدخل تعديلات على المنتجات استفادةً من تغيرات السوق؟', a:'نظام الإنتاج المتغير' },
+      { q:'مخبز ينتج 300 رغيف في 5 ساعات؛ كم إنتاجيته في الساعة؟', a:'60 رغيفًا' }
+    ],
+    prep:{ min:2, goal:'g4', st:'التقويم الختامي (أسئلة التقويم ص 219)', t:'تشغّل المعلمة المؤقت وتطرح الأسئلة على المجموعات بالتناوب لضمان تكافؤ الفرص.', s:'تجيب الطالبات بسرعة.', ev:'عدد الإجابات الصحيحة.' } },
+
+  { id:'s-map', type:'review', tag:'🗺️ مراجعة', title:'خريطة الدرس',
+    center:{ icon:'🏭', t:'إدارة الإنتاج', d:'اضغطي على أي فكرة لمراجعتها، واطلبي من زميلتكِ شرحها قبل الضغط!' },
+    nodes:[
+      { icon:'💡', t:'المفهوم', color:'#1E6FD9', d:'وظيفة فنية إدارية تحوّل المدخلات إلى مخرجات (سلع أو خدمات) تُشبع حاجات المجتمع.' },
+      { icon:'🎯', t:'الأهداف', color:'#12B886', d:'خصائص المنتج والعمليات، الكمية والوقت المناسب، الجودة، الإنتاجية بكفاءة.' },
+      { icon:'📋', t:'المهام', color:'#E5A100', d:'مواقع العمل، مزج عناصر الإنتاج، التخطيط وتصميم العمليات، الرقابة، المناولة والتخزين.' },
+      { icon:'🔄', t:'العناصر', color:'#6D4AFF', d:'مدخلات ← عمليات ← مخرجات.' },
+      { icon:'⚖️', t:'الأنظمة', color:'#FF4FA3', d:'المستمر، بالطلب، المتغير.' },
+      { icon:'🧮', t:'الإنتاجية', color:'#00B8D9', d:'الإنتاج ÷ الزمن — وكلما زادت بالتكلفة نفسها زادت الكفاءة.' }
+    ],
+    prep:{ min:1, goal:'g4', st:'الخريطة الذهنية (تلخيص)', t:'تطلب المعلمة من طالبات بالقرعة شرح كل فكرة بكلماتهن.', s:'تلخص الطالبات الدرس.', ev:'—' } },
+
+  { id:'s-lb', type:'leaderboard', tag:'🏆 لحظة الحسم', title:'لوحة الصدارة', anim:'zoom', comp:true, name:'لوحة الصدارة',
+    prep:{ min:1, goal:'g4', st:'التعزيز والتحفيز', t:'تعلن المعلمة المجموعة الفائزة وتشيد بجهود جميع المجموعات.', s:'—', ev:'—' } },
+
+  { id:'s-end', type:'closing', anim:'zoom', name:'الختام', icon:'🏭',
+    title:'أنتِ الآن مديرة إنتاج صغيرة ✨',
+    message:'إدارة الإنتاج الجيدة تحوّل المدخلات إلى منتجات بالجودة والكمية والوقت المناسب… وهي سر نجاح المشروع الصغير',
+    tips:['💡 المفهوم','🎯 الأهداف','📋 المهام','🧺 مدخلات','⚙️ عمليات','📦 مخرجات','⚖️ الأنظمة'],
+    rating:[
+      { e:'🤩', m:'رائعة! أستطيع شرح إدارة الإنتاج لزميلتي وتطبيقها على مشروع 🏭' },
+      { e:'🙂', m:'جميل! راجعي أنظمة الإنتاج في الكتاب ص 218 وحلّي التقويم على منصة مدرستي 💜' },
+      { e:'🤔', m:'لا بأس! شاهدي الدرس الرقمي (رمز QR ص 215) وسنراجع العناصر معًا في الحصة القادمة 🌱' }
+    ],
+    prep:{ min:1, goal:'g4', st:'الغلق والتقويم الذاتي', t:'تعود المعلمة للأهداف وتطلب من الطالبات تقييم فهمهن ذاتيًا، وتكلفهن بالواجب على منصة مدرستي.', s:'تقيّم الطالبات فهمهن ذاتيًا.', ev:'التقويم الذاتي + الواجب.' } }
+];
+</script>
+<script src="assets/studio.js"></script>
+<script>
+/* 🇸🇦 إضافة الشعارين إلى كل شريحة */
+document.querySelectorAll('section.slide').forEach(sec=>{
+  const b=document.createElement('div'); b.className='nat-logos';
+  b.innerHTML='<img src="assets/logo-eatizaz-white.png" alt="اعتزاز — وزارة التعليم"><i></i><img src="assets/logo-yamal-alezz-white.png" alt="يامال العز نردّدها.. وجنودنا تجسّدها">';
+  sec.appendChild(b);
+});
+</script>
+</body>
+</html>
